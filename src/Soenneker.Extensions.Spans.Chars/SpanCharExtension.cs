@@ -80,25 +80,13 @@ public static class SpanCharExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void WritePositiveInt64(this Span<char> destination, long value, int digits)
     {
-        const string pairs = "00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899";
-        ulong remaining = (ulong)value;
-        while (remaining >= 100)
+        if (digits == 1)
         {
-            ulong quotient = remaining / 100;
-            int offset = (int)(remaining - quotient * 100) * 2;
-            destination[--digits] = pairs[offset + 1];
-            destination[--digits] = pairs[offset];
-            remaining = quotient;
-        }
-
-        if (remaining < 10)
-        {
-            destination[digits - 1] = (char)('0' + remaining);
+            destination[0] = (char)('0' + value);
             return;
         }
 
-        int first = (int)remaining * 2;
-        destination[digits - 2] = pairs[first];
-        destination[digits - 1] = pairs[first + 1];
+        if (!value.TryFormat(destination[..digits], out _, provider: System.Globalization.CultureInfo.InvariantCulture))
+            throw new IndexOutOfRangeException();
     }
 }
